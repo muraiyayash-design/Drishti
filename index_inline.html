@@ -116,13 +116,12 @@
 
     /* Scroll reveal utility */
     .reveal-on-scroll {
-      opacity: 0;
-      transform: translateY(18px);
-      transition: opacity 0.75s cubic-bezier(0.16, 1, 0.3, 1), transform 0.75s cubic-bezier(0.16, 1, 0.3, 1);
+      opacity: 1;
+      transform: none;
     }
     .reveal-on-scroll.revealed {
       opacity: 1;
-      transform: translateY(0);
+      transform: none;
     }
 
     /* Fixed 3D Curved Horizontal Carousel Viewport */
@@ -166,7 +165,13 @@
       }
     }
   </style>
+
+<style>
+  header.fixed { display: none !important; }
+  main { padding-top: 0 !important; }
+</style>
 </head>
+
 <body class="bg-[#171717] text-[#E9E3D7] antialiased selection:bg-[#8C302B] selection:text-[#E9E3D7]">
 
   <!-- TOP MINIMAL NAVIGATION / ARCHIVAL HEADER -->
@@ -202,7 +207,7 @@
 
   <main class="w-full bg-[#171717] pt-16">
     <!-- HERO SECTION -->
-    <section class="relative w-full min-h-[94vh] flex flex-col items-center justify-between pt-12 md:pt-16 pb-0 px-margin md:px-margin-tablet lg:px-margin-desktop overflow-hidden bg-[#171717]">
+    <section class="relative w-full flex flex-col items-center pt-8 md:pt-12 pb-0 px-margin md:px-margin-tablet lg:px-margin-desktop overflow-hidden bg-[#171717]">
       <!-- Center Archival Metadata & Editorial Headlines -->
       <div class="animate-hero-copy opacity-0 z-20 text-center max-w-[880px] flex flex-col items-center gap-4 mt-2">
         <div class="inline-flex items-center gap-2 px-3.5 py-1 rounded-sm border border-[#2c2c2c] bg-[#1f1f1f]">
@@ -223,8 +228,11 @@
           <span>Multimodal Classroom Intelligence</span>
         </div>
         <div class="flex flex-wrap items-center justify-center gap-3.5 mt-2">
-          <a class="inline-flex items-center justify-center bg-[#8C302B] text-[#E9E3D7] px-6 py-2.5 rounded-sm font-mono text-xs tracking-wider uppercase transition-colors hover:bg-[#a03732] active:scale-[0.98]" href="#channels">
-            Examine the Platform
+          <a class="inline-flex items-center justify-center bg-[#8C302B] text-[#E9E3D7] px-6 py-2.5 rounded-sm font-mono text-xs tracking-wider uppercase transition-colors hover:bg-[#a03732] active:scale-[0.98]" href="?view=Live+Lab" target="_top">
+            Enter Live Lab &rarr;
+          </a>
+          <a class="inline-flex items-center justify-center border border-[#2c2c2c] bg-[#1f1f1f] text-[#9B958A] hover:text-[#E9E3D7] hover:border-[#8C302B]/60 px-6 py-2.5 rounded-sm font-mono text-xs tracking-wider uppercase transition-colors" href="#channels">
+            Examine Platform
           </a>
           <a class="inline-flex items-center justify-center border border-[#2c2c2c] bg-[#1f1f1f] text-[#9B958A] hover:text-[#E9E3D7] hover:border-[#8C302B]/60 px-6 py-2.5 rounded-sm font-mono text-xs tracking-wider uppercase transition-colors" href="#problem">
             View Protocol
@@ -233,7 +241,7 @@
       </div>
 
       <!-- Centerpiece Visual: Seamless Smartphone Telemetry rising from below -->
-      <div class="relative w-full max-w-[500px] md:max-w-[560px] flex justify-center items-end mt-4 z-10 pointer-events-none bg-[#171717]">
+      <div class="relative w-full max-w-[500px] md:max-w-[560px] flex justify-center items-end mt-8 z-10 pointer-events-none bg-[#171717]">
         <div class="animate-hero-hand opacity-0 relative w-full flex justify-center bg-[#171717]">
           <img alt="DRISHTI Multimodal Telemetry Interface on mobile device with dark crimson rim lighting" 
                class="w-auto h-[460px] sm:h-[540px] md:h-[620px] max-w-full object-contain pointer-events-none select-none bg-[#171717]" 

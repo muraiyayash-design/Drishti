@@ -240,11 +240,16 @@ with header_col1:
     """, unsafe_allow_html=True)
 
 with header_col2:
+    query_view = st.query_params.get("view", "Showcase")
+    default_idx = 1 if str(query_view).lower() in ["live lab", "livelab", "lab"] else 0
+
     selected_view = st.radio(
         "Mode:",
         ["Showcase", "Live Lab"],
+        index=default_idx,
         horizontal=True,
         label_visibility="collapsed",
+        key="editorial_nav_view",
     )
 
 st.markdown("<div style='height: 1px; background: #262626; margin: 12px 0 24px 0;'></div>", unsafe_allow_html=True)
@@ -257,7 +262,7 @@ if selected_view == "Showcase":
     if html_target.is_file():
         content = html_target.read_text(encoding="utf-8")
         # Render with full height so the page scrolls naturally without double scrollbars
-        components.html(content, height=3800, scrolling=False)
+        components.html(content, height=5600, scrolling=False)
     else:
         st.error("Editorial showcase template not found.")
 

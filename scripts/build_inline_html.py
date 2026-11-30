@@ -19,5 +19,15 @@ def replace_src(match):
 # Replace src="assets/..." and src='assets/...'
 inlined = re.sub(r'src=["\'](assets/[^"\']+)["\']', replace_src, html)
 
+# When embedded in Streamlit, hide internal fixed header to prevent double navbar
+embedded_overrides = """
+<style>
+  header.fixed { display: none !important; }
+  main { padding-top: 0 !important; }
+</style>
+</head>
+"""
+inlined = inlined.replace("</head>", embedded_overrides)
+
 out_path.write_text(inlined, encoding="utf-8")
 print(f"Generated {out_path} ({len(inlined)/1024:.1f} KB)")
