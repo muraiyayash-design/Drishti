@@ -262,7 +262,7 @@ if selected_view == "Showcase":
     if html_target.is_file():
         content = html_target.read_text(encoding="utf-8")
         # Render with full height so the page scrolls naturally without double scrollbars
-        components.html(content, height=5600, scrolling=False)
+        components.html(content, height=7200, scrolling=False)
     else:
         st.error("Editorial showcase template not found.")
 
