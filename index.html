@@ -1,0 +1,1193 @@
+<!DOCTYPE html>
+<html class="dark scroll-smooth" lang="en">
+<head>
+  <meta charset="utf-8"/>
+  <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+  <meta content="web_standard" name="shell-type"/>
+  <title>DRISHTI (दृष्टि) — Multimodal Classroom Intelligence | ZERO SYNTAX</title>
+  <meta name="description" content="DRISHTI by ZERO SYNTAX: Understanding classroom activity beyond attendance through transparent, privacy-preserving multimodal observation."/>
+  
+  <!-- Typography: Newsreader (editorial serif), Geist (grotesk sans), JetBrains Mono (monospaced telemetry) -->
+  <link href="https://fonts.googleapis.com" rel="preconnect"/>
+  <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+  <link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600;700&amp;family=JetBrains+Mono:wght@400;500;600&amp;family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&amp;display=swap" rel="stylesheet"/>
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+  
+  <!-- Tailwind CSS Play CDN with custom theme config -->
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          colors: {
+            "surface": "#171717",
+            "background": "#171717",
+            "on-surface": "#E9E3D7",
+            "on-surface-variant": "#9B958A",
+            "film-red": "#8C302B",
+            "film-red-soft": "#ffb4ac",
+            "paper": "#C4B9A5",
+            "paper-ink": "#171717",
+            "paper-muted": "#56524A",
+            "surface-panel": "#1f1f1f",
+            "surface-panel-alt": "#262626",
+            "surface-border": "#2c2c2c"
+          },
+          fontFamily: {
+            sans: ["Geist", "-apple-system", "BlinkMacSystemFont", "sans-serif"],
+            serif: ["Newsreader", "Georgia", "serif"],
+            mono: ["JetBrains Mono", "Geist Mono", "monospace"]
+          },
+          spacing: {
+            "margin-desktop": "4rem",
+            "margin-tablet": "2.5rem",
+            "margin": "1.25rem"
+          }
+        }
+      }
+    }
+  </script>
+  
+  <style>
+    @layer base {
+      html, body {
+        background-color: #171717;
+        color: #E9E3D7;
+        font-family: 'Geist', -apple-system, BlinkMacSystemFont, sans-serif;
+        margin: 0;
+        padding: 0;
+        overflow-x: hidden;
+      }
+    }
+
+    /* Keyframes for Hero rise-from-below entrance */
+    @keyframes heroHandEntrance {
+      0% {
+        opacity: 0;
+        transform: translateY(32px);
+      }
+      100% {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+    @keyframes heroCopyFadeIn {
+      0% {
+        opacity: 0;
+        transform: translateY(18px);
+      }
+      100% {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .animate-hero-hand {
+      animation: heroHandEntrance 1.1s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+    .animate-hero-copy {
+      animation: heroCopyFadeIn 0.9s cubic-bezier(0.16, 1, 0.3, 1) 0.25s forwards;
+    }
+
+    /* Acoustic Equalizer subtle wave */
+    @keyframes eqWave {
+      0%, 100% { height: 16%; }
+      50% { height: 84%; }
+    }
+    .eq-bar {
+      animation: eqWave 1.4s ease-in-out infinite alternate;
+      transform-origin: bottom;
+    }
+
+    /* Scroll reveal utility */
+    .reveal-on-scroll {
+      opacity: 0;
+      transform: translateY(18px);
+      transition: opacity 0.75s cubic-bezier(0.16, 1, 0.3, 1), transform 0.75s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .reveal-on-scroll.revealed {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Fixed 3D Curved Horizontal Carousel Viewport */
+    .carousel-perspective-viewport {
+      perspective: 1300px;
+      perspective-origin: 50% 50%;
+      position: relative;
+      width: 100%;
+    }
+    .carousel-stage-track {
+      position: relative;
+      width: 100%;
+      transform-style: preserve-3d;
+      will-change: transform;
+      pointer-events: none;
+    }
+    .carousel-card-item {
+      transform-style: preserve-3d;
+      transition: transform 0.65s cubic-bezier(0.16, 1, 0.3, 1),
+                  opacity 0.65s cubic-bezier(0.16, 1, 0.3, 1),
+                  box-shadow 0.65s cubic-bezier(0.16, 1, 0.3, 1),
+                  border-color 0.4s ease;
+      will-change: transform, opacity;
+      user-select: none;
+      -webkit-user-select: none;
+      cursor: pointer;
+      pointer-events: auto;
+    }
+
+    /* Reduced Motion Accessibility */
+    @media (prefers-reduced-motion: reduce) {
+      .animate-hero-hand,
+      .animate-hero-copy,
+      .reveal-on-scroll,
+      .eq-bar,
+      .carousel-card-item {
+        animation: none !important;
+        opacity: 1 !important;
+        transform: none !important;
+        transition: none !important;
+      }
+    }
+  </style>
+</head>
+<body class="bg-[#171717] text-[#E9E3D7] antialiased selection:bg-[#8C302B] selection:text-[#E9E3D7]">
+
+  <!-- TOP MINIMAL NAVIGATION / ARCHIVAL HEADER -->
+  <header class="fixed top-0 left-0 right-0 z-50 bg-[#171717]/92 backdrop-blur-md border-b border-[#2c2c2c]">
+    <div class="h-16 max-w-[1440px] mx-auto px-margin md:px-margin-tablet lg:px-margin-desktop flex items-center justify-between">
+      <div class="flex items-center gap-4">
+        <a class="flex items-center gap-2.5 group" href="#">
+          <span class="w-2 h-2 rounded-full bg-[#8C302B] group-hover:scale-125 transition-transform"></span>
+          <span class="font-mono text-xs uppercase tracking-[0.24em] text-[#E9E3D7] group-hover:text-[#8C302B] transition-colors font-semibold">
+            ZERO SYNTAX
+          </span>
+          <span class="text-xs font-serif italic text-[#9B958A] pl-1">/</span>
+          <span class="font-serif text-sm tracking-wide text-[#E9E3D7]">DRISHTI <span class="font-normal text-xs text-[#9B958A]">(दृष्टि)</span></span>
+        </a>
+        <span class="hidden lg:inline-block font-mono text-[10px] uppercase text-[#9B958A] tracking-[0.16em] border-l border-[#2c2c2c] pl-4">
+          MULTIMODAL CLASSROOM INTELLIGENCE
+        </span>
+      </div>
+      <nav class="hidden md:flex items-center gap-7">
+        <a class="font-mono text-[11px] tracking-wider uppercase text-[#9B958A] hover:text-[#E9E3D7] transition-colors" href="#problem">01 / Observation Gap</a>
+        <a class="font-mono text-[11px] tracking-wider uppercase text-[#9B958A] hover:text-[#E9E3D7] transition-colors" href="#channels">02 / Channels</a>
+        <a class="font-mono text-[11px] tracking-wider uppercase text-[#9B958A] hover:text-[#E9E3D7] transition-colors" href="#protocol">03 / Pipeline</a>
+        <a class="font-mono text-[11px] tracking-wider uppercase text-[#9B958A] hover:text-[#E9E3D7] transition-colors" href="#technology">04 / Technology</a>
+        <a class="font-mono text-[11px] tracking-wider uppercase text-[#9B958A] hover:text-[#E9E3D7] transition-colors" href="#principles">05 / Principles</a>
+      </nav>
+      <div class="flex items-center gap-3">
+        <a class="inline-flex items-center justify-center bg-[#8C302B] text-[#E9E3D7] px-4 py-2 rounded-sm font-mono text-[11px] font-medium tracking-wider uppercase transition-colors hover:bg-[#a03732] active:scale-[0.98]" href="#channels">
+          Platform Spec
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main class="w-full bg-[#171717] pt-16">
+    <!-- HERO SECTION -->
+    <section class="relative w-full min-h-[94vh] flex flex-col items-center justify-between pt-12 md:pt-16 pb-0 px-margin md:px-margin-tablet lg:px-margin-desktop overflow-hidden bg-[#171717]">
+      <!-- Center Archival Metadata & Editorial Headlines -->
+      <div class="animate-hero-copy opacity-0 z-20 text-center max-w-[880px] flex flex-col items-center gap-4 mt-2">
+        <div class="inline-flex items-center gap-2 px-3.5 py-1 rounded-sm border border-[#2c2c2c] bg-[#1f1f1f]">
+          <span class="w-1.5 h-1.5 rounded-full bg-[#8C302B]"></span>
+          <span class="font-mono text-[11px] text-[#9B958A] tracking-[0.2em] uppercase">
+            ZERO SYNTAX — OBSERVATION TELEMETRY [DRISHTI · दृष्टि]
+          </span>
+        </div>
+        <h1 class="text-4xl sm:text-5xl md:text-7xl font-serif font-normal text-[#E9E3D7] tracking-tight leading-[1.08]">
+          Presence is only the beginning.
+        </h1>
+        <p class="font-sans text-base sm:text-lg text-[#9B958A] max-w-[640px] leading-relaxed font-normal">
+          A register records who occupied a seat. It cannot describe the human rhythm of the room.
+        </p>
+        <div class="flex items-center gap-3 font-mono text-[10px] text-[#9B958A]/80 uppercase tracking-widest mt-1">
+          <span>[ PLATFORM : DRISHTI ]</span>
+          <span>—</span>
+          <span>Multimodal Classroom Intelligence</span>
+        </div>
+        <div class="flex flex-wrap items-center justify-center gap-3.5 mt-2">
+          <a class="inline-flex items-center justify-center bg-[#8C302B] text-[#E9E3D7] px-6 py-2.5 rounded-sm font-mono text-xs tracking-wider uppercase transition-colors hover:bg-[#a03732] active:scale-[0.98]" href="#channels">
+            Examine the Platform
+          </a>
+          <a class="inline-flex items-center justify-center border border-[#2c2c2c] bg-[#1f1f1f] text-[#9B958A] hover:text-[#E9E3D7] hover:border-[#8C302B]/60 px-6 py-2.5 rounded-sm font-mono text-xs tracking-wider uppercase transition-colors" href="#problem">
+            View Protocol
+          </a>
+        </div>
+      </div>
+
+      <!-- Centerpiece Visual: Seamless Smartphone Telemetry rising from below -->
+      <div class="relative w-full max-w-[500px] md:max-w-[560px] flex justify-center items-end mt-4 z-10 pointer-events-none bg-[#171717]">
+        <div class="animate-hero-hand opacity-0 relative w-full flex justify-center bg-[#171717]">
+          <img alt="DRISHTI Multimodal Telemetry Interface on mobile device with dark crimson rim lighting" 
+               class="w-auto h-[460px] sm:h-[540px] md:h-[620px] max-w-full object-contain pointer-events-none select-none bg-[#171717]" 
+               src="assets/hero-hand.png"/>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 01 — THE OBSERVATION GAP (5-CARD CURVED HORIZONTAL CAROUSEL) -->
+    <section class="w-full max-w-[1440px] mx-auto px-margin md:px-margin-tablet lg:px-margin-desktop py-24 md:py-32 flex flex-col gap-12 overflow-hidden bg-[#171717]" id="problem">
+      <!-- Section Header -->
+      <div class="flex flex-col md:flex-row md:items-end justify-between gap-6 reveal-on-scroll">
+        <div class="flex flex-col gap-2 max-w-[760px]">
+          <span class="font-mono text-xs text-[#8C302B] tracking-[0.22em] uppercase font-semibold">01 / THE OBSERVATION GAP</span>
+          <h2 class="text-3xl sm:text-4xl md:text-5xl font-serif font-normal tracking-tight text-[#E9E3D7] leading-[1.14]">
+            What traditional attendance fails to show.
+          </h2>
+          <p class="text-base text-[#9B958A] font-normal leading-relaxed">
+            A headcount captures presence. The classroom tells a much bigger story.
+          </p>
+        </div>
+        <!-- Manual Nav Controls & Counter -->
+        <div class="flex items-center gap-4 select-none">
+          <div class="flex items-center gap-2 font-mono text-xs text-[#9B958A]">
+            <span class="text-[#E9E3D7] font-semibold" id="carousel-current-index">01</span>
+            <span>/</span>
+            <span>05</span>
+          </div>
+          <div class="flex items-center gap-2">
+            <button aria-label="Previous observation card" class="w-10 h-10 rounded-sm border border-[#2c2c2c] bg-[#1f1f1f] flex items-center justify-center text-[#9B958A] hover:text-[#E9E3D7] hover:border-[#8C302B] hover:bg-[#262626] transition-colors focus:outline-none" id="carousel-prev-btn">
+              <span class="material-symbols-outlined text-[18px]">chevron_left</span>
+            </button>
+            <button aria-label="Next observation card" class="w-10 h-10 rounded-sm border border-[#2c2c2c] bg-[#1f1f1f] flex items-center justify-center text-[#9B958A] hover:text-[#E9E3D7] hover:border-[#8C302B] hover:bg-[#262626] transition-colors focus:outline-none" id="carousel-next-btn">
+              <span class="material-symbols-outlined text-[18px]">chevron_right</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 3D Curved Horizon Carousel Viewport (Strict horizontal motion, captions strictly below photographs) -->
+      <div class="carousel-perspective-viewport h-[540px] sm:h-[560px] md:h-[580px] flex items-center justify-center my-2 cursor-grab active:cursor-grabbing" id="carousel-container" style="min-height: 520px;">
+        <div class="carousel-stage-track h-[500px] flex items-center justify-center" id="carousel-track">
+          
+          <!-- CARD 01: Tiered colonial lecture hall with arched windows -->
+          <div class="carousel-card-item absolute w-[320px] sm:w-[400px] md:w-[440px] rounded-sm bg-[#1f1f1f] border border-[#2c2c2c] overflow-hidden flex flex-col justify-start" data-index="0" style="left: calc(50% - 220px); max-width: 85vw;">
+            <div class="w-full aspect-[16/9] overflow-hidden bg-black relative flex-shrink-0">
+              <img alt="Observation 01: Historic tiered lecture hall" class="w-full h-full object-cover pointer-events-none select-none contrast-[1.03] brightness-90" src="assets/observation-01.jpg"/>
+              <div class="absolute top-3 left-3 px-2 py-0.5 rounded-sm bg-[#171717]/85 backdrop-blur-sm border border-[#2c2c2c] font-mono text-[10px] text-[#8C302B] uppercase tracking-wider font-semibold">
+                OBSERVATION 01
+              </div>
+            </div>
+            <div class="p-5 md:p-6 flex flex-col gap-2 bg-[#1f1f1f]">
+              <div class="flex items-center gap-3">
+                <span class="font-mono text-xs text-[#8C302B] tracking-widest font-semibold">01</span>
+                <div class="h-px w-6 bg-[#8C302B]/40"></div>
+                <span class="font-mono text-[11px] text-[#9B958A] uppercase tracking-wider">Static Telemetry Limit</span>
+              </div>
+              <h3 class="text-lg md:text-xl font-medium text-[#E9E3D7] tracking-tight">
+                Presence without participation
+              </h3>
+              <p class="text-xs md:text-sm text-[#9B958A] leading-relaxed">
+                Attendance records who is there, but it cannot explain the activity taking place throughout the classroom.
+              </p>
+            </div>
+          </div>
+
+          <!-- CARD 02: University amphitheater active seminar -->
+          <div class="carousel-card-item absolute w-[320px] sm:w-[400px] md:w-[440px] rounded-sm bg-[#1f1f1f] border border-[#2c2c2c] overflow-hidden flex flex-col justify-start" data-index="1" style="left: calc(50% - 220px); max-width: 85vw;">
+            <div class="w-full aspect-[16/9] overflow-hidden bg-black relative flex-shrink-0">
+              <img alt="Observation 02: University amphitheater lecture" class="w-full h-full object-cover pointer-events-none select-none contrast-[1.03] brightness-90" src="assets/observation-02.jpg"/>
+              <div class="absolute top-3 left-3 px-2 py-0.5 rounded-sm bg-[#171717]/85 backdrop-blur-sm border border-[#2c2c2c] font-mono text-[10px] text-[#8C302B] uppercase tracking-wider font-semibold">
+                OBSERVATION 02
+              </div>
+            </div>
+            <div class="p-5 md:p-6 flex flex-col gap-2 bg-[#1f1f1f]">
+              <div class="flex items-center gap-3">
+                <span class="font-mono text-xs text-[#8C302B] tracking-widest font-semibold">02</span>
+                <div class="h-px w-6 bg-[#8C302B]/40"></div>
+                <span class="font-mono text-[11px] text-[#9B958A] uppercase tracking-wider">Kinematic Blindspot</span>
+              </div>
+              <h3 class="text-lg md:text-xl font-medium text-[#E9E3D7] tracking-tight">
+                Invisible classroom activity
+              </h3>
+              <p class="text-xs md:text-sm text-[#9B958A] leading-relaxed">
+                A headcount cannot describe the different physical activities and observable patterns happening around the room.
+              </p>
+            </div>
+          </div>
+
+          <!-- CARD 03: Students in collaborative discussion -->
+          <div class="carousel-card-item absolute w-[320px] sm:w-[400px] md:w-[440px] rounded-sm bg-[#1f1f1f] border border-[#2c2c2c] overflow-hidden flex flex-col justify-start" data-index="2" style="left: calc(50% - 220px); max-width: 85vw;">
+            <div class="w-full aspect-[16/9] overflow-hidden bg-black relative flex-shrink-0">
+              <img alt="Observation 03: Student collaborative group" class="w-full h-full object-cover pointer-events-none select-none contrast-[1.03] brightness-90" src="assets/observation-03.jpg"/>
+              <div class="absolute top-3 left-3 px-2 py-0.5 rounded-sm bg-[#171717]/85 backdrop-blur-sm border border-[#2c2c2c] font-mono text-[10px] text-[#8C302B] uppercase tracking-wider font-semibold">
+                OBSERVATION 03
+              </div>
+            </div>
+            <div class="p-5 md:p-6 flex flex-col gap-2 bg-[#1f1f1f]">
+              <div class="flex items-center gap-3">
+                <span class="font-mono text-xs text-[#8C302B] tracking-widest font-semibold">03</span>
+                <div class="h-px w-6 bg-[#8C302B]/40"></div>
+                <span class="font-mono text-[11px] text-[#9B958A] uppercase tracking-wider">Acoustic Cadence</span>
+              </div>
+              <h3 class="text-lg md:text-xl font-medium text-[#E9E3D7] tracking-tight">
+                Unseen discussion patterns
+              </h3>
+              <p class="text-xs md:text-sm text-[#9B958A] leading-relaxed">
+                Conversations, discussion patterns and changes in classroom activity are difficult to summarize through manual observation.
+              </p>
+            </div>
+          </div>
+
+          <!-- CARD 04: Dynamic teaching session -->
+          <div class="carousel-card-item absolute w-[320px] sm:w-[400px] md:w-[440px] rounded-sm bg-[#1f1f1f] border border-[#2c2c2c] overflow-hidden flex flex-col justify-start" data-index="3" style="left: calc(50% - 220px); max-width: 85vw;">
+            <div class="w-full aspect-[16/9] overflow-hidden bg-black relative flex-shrink-0">
+              <img alt="Observation 04: Academic auditorium presentation" class="w-full h-full object-cover pointer-events-none select-none contrast-[1.03] brightness-90" src="assets/observation-04.jpg"/>
+              <div class="absolute top-3 left-3 px-2 py-0.5 rounded-sm bg-[#171717]/85 backdrop-blur-sm border border-[#2c2c2c] font-mono text-[10px] text-[#8C302B] uppercase tracking-wider font-semibold">
+                OBSERVATION 04
+              </div>
+            </div>
+            <div class="p-5 md:p-6 flex flex-col gap-2 bg-[#1f1f1f]">
+              <div class="flex items-center gap-3">
+                <span class="font-mono text-xs text-[#8C302B] tracking-widest font-semibold">04</span>
+                <div class="h-px w-6 bg-[#8C302B]/40"></div>
+                <span class="font-mono text-[11px] text-[#9B958A] uppercase tracking-wider">Temporal Drift</span>
+              </div>
+              <h3 class="text-lg md:text-xl font-medium text-[#E9E3D7] tracking-tight">
+                Changing session dynamics
+              </h3>
+              <p class="text-xs md:text-sm text-[#9B958A] leading-relaxed">
+                A classroom moves through explanation, discussion and quiet work throughout a teaching session.
+              </p>
+            </div>
+          </div>
+
+          <!-- CARD 05: Instructor observing hall -->
+          <div class="carousel-card-item absolute w-[320px] sm:w-[400px] md:w-[440px] rounded-sm bg-[#1f1f1f] border border-[#2c2c2c] overflow-hidden flex flex-col justify-start" data-index="4" style="left: calc(50% - 220px); max-width: 85vw;">
+            <div class="w-full aspect-[16/9] overflow-hidden bg-black relative flex-shrink-0">
+              <img alt="Observation 05: Lecture hall vantage view" class="w-full h-full object-cover pointer-events-none select-none contrast-[1.03] brightness-90" src="assets/observation-05.jpg"/>
+              <div class="absolute top-3 left-3 px-2 py-0.5 rounded-sm bg-[#171717]/85 backdrop-blur-sm border border-[#2c2c2c] font-mono text-[10px] text-[#8C302B] uppercase tracking-wider font-semibold">
+                OBSERVATION 05
+              </div>
+            </div>
+            <div class="p-5 md:p-6 flex flex-col gap-2 bg-[#1f1f1f]">
+              <div class="flex items-center gap-3">
+                <span class="font-mono text-xs text-[#8C302B] tracking-widest font-semibold">05</span>
+                <div class="h-px w-6 bg-[#8C302B]/40"></div>
+                <span class="font-mono text-[11px] text-[#9B958A] uppercase tracking-wider">Cognitive Bandwidth</span>
+              </div>
+              <h3 class="text-lg md:text-xl font-medium text-[#E9E3D7] tracking-tight">
+                Limits of manual observation
+              </h3>
+              <p class="text-xs md:text-sm text-[#9B958A] leading-relaxed">
+                Instructors cannot consistently record every room-level change while simultaneously teaching.
+              </p>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- Bottom Navigation Indicators -->
+      <div class="flex items-center justify-center gap-2 mt-2 select-none">
+        <button aria-label="Go to slide 1" class="carousel-dot h-1.5 rounded-full transition-all duration-300 bg-[#8C302B] w-8" data-dot="0"></button>
+        <button aria-label="Go to slide 2" class="carousel-dot h-1.5 rounded-full transition-all duration-300 bg-[#9B958A]/30 hover:bg-[#9B958A]/60 w-2.5" data-dot="1"></button>
+        <button aria-label="Go to slide 3" class="carousel-dot h-1.5 rounded-full transition-all duration-300 bg-[#9B958A]/30 hover:bg-[#9B958A]/60 w-2.5" data-dot="2"></button>
+        <button aria-label="Go to slide 4" class="carousel-dot h-1.5 rounded-full transition-all duration-300 bg-[#9B958A]/30 hover:bg-[#9B958A]/60 w-2.5" data-dot="3"></button>
+        <button aria-label="Go to slide 5" class="carousel-dot h-1.5 rounded-full transition-all duration-300 bg-[#9B958A]/30 hover:bg-[#9B958A]/60 w-2.5" data-dot="4"></button>
+      </div>
+    </section>
+
+    <!-- SECTION 02 — THREE OBSERVATION CHANNELS (SEE, LISTEN, INTERPRET) -->
+    <section class="w-full max-w-[1440px] mx-auto px-margin md:px-margin-tablet lg:px-margin-desktop py-12 md:py-24 flex flex-col gap-24 md:gap-32 border-t border-[#2c2c2c]" id="channels">
+      <div class="flex flex-col gap-2 max-w-[760px] reveal-on-scroll">
+        <span class="font-mono text-xs text-[#8C302B] tracking-[0.22em] uppercase font-semibold">02 / Observation Vector</span>
+        <h2 class="text-3xl sm:text-4xl md:text-5xl font-serif font-normal tracking-tight text-[#E9E3D7]">
+          Three parallel channels of empirical observation.
+        </h2>
+        <p class="text-sm md:text-base text-[#9B958A] mt-1">
+          Three non-overlapping sensory modalities synthesize room tempo with physical certainty.
+        </p>
+      </div>
+
+      <!-- CHAPTER 01: SEE (Optical Kinematics + MediaPipe) -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center reveal-on-scroll">
+        <div class="lg:col-span-5 flex flex-col gap-6 order-2 lg:order-1">
+          <div class="flex items-center gap-3">
+            <span class="font-mono text-xs px-2.5 py-1 rounded-sm bg-[#1f1f1f] text-[#8C302B] border border-[#2c2c2c] tracking-widest uppercase font-semibold">Channel 01</span>
+            <span class="font-mono text-xs text-[#9B958A] tracking-wider uppercase">Visual Posture &amp; Kinematics</span>
+          </div>
+          <h3 class="text-3xl sm:text-4xl md:text-5xl font-serif text-[#E9E3D7] tracking-tight">
+            SEE
+          </h3>
+          <p class="text-base text-[#9B958A] leading-relaxed font-normal">
+            Continuous optical kinematic tracking via MediaPipe and OpenCV. Analyzes real-time posture orientation, head pitch/yaw elevation, and localized bodily movement density across the seminar theater.
+          </p>
+          <div class="border-t border-[#2c2c2c] pt-4 mt-2 flex flex-col gap-2 font-mono text-xs">
+            <span class="text-[#9B958A] uppercase tracking-wider">Observable Metrics</span>
+            <span class="text-[#E9E3D7] font-sans text-sm">Observable head pitch/yaw, torso alignment, collective movement energy</span>
+            <span class="text-[#C4B9A5] text-[11px] mt-1 flex items-center gap-1.5 font-mono">
+              <span class="material-symbols-outlined text-[14px] text-[#8C302B]">verified_user</span>
+              Zero facial recognition or biometric identity markers captured
+            </span>
+          </div>
+        </div>
+        <div class="lg:col-span-7 relative order-1 lg:order-2 overflow-hidden rounded-sm border border-[#2c2c2c] bg-black">
+          <div class="relative w-full h-[340px] sm:h-[420px] overflow-hidden">
+            <img alt="Visual Kinematics Channel" class="w-full h-full object-cover object-center contrast-[1.03] brightness-90" src="assets/observation-02.jpg"/>
+            <div class="absolute inset-0 bg-gradient-to-t from-[#171717]/90 via-[#171717]/20 to-transparent"></div>
+            <!-- MediaPipe pose schematic badge -->
+            <div class="absolute bottom-4 right-4 bg-[#171717]/92 backdrop-blur-md border border-[#2c2c2c] p-3.5 rounded-sm font-mono text-[10px] text-[#9B958A] flex flex-col gap-2">
+              <div class="flex items-center justify-between gap-4">
+                <span class="text-[#E9E3D7] font-medium tracking-wide">MEDIAPIPE POSE 33-POINT</span>
+                <span class="text-[#8C302B] font-semibold">TENSOR BUFFER</span>
+              </div>
+              <div class="text-[9px] text-[#9B958A] uppercase tracking-widest border-b border-[#2c2c2c] pb-1">DEMONSTRATION SCHEMA</div>
+              <svg class="w-36 h-20 text-[#8C302B]" fill="none" stroke="currentColor" viewBox="0 0 144 80">
+                <circle cx="72" cy="16" r="5" stroke="#E9E3D7" stroke-width="1.2"></circle>
+                <line stroke-width="1.2" x1="72" x2="72" y1="21" y2="44"></line>
+                <line stroke-width="1.2" x1="72" x2="48" y1="26" y2="34"></line>
+                <line stroke-width="1.2" x1="72" x2="96" y1="26" y2="34"></line>
+                <line stroke-width="1.2" x1="48" x2="40" y1="34" y2="52"></line>
+                <line stroke-width="1.2" x1="96" x2="104" y1="34" y2="52"></line>
+                <line stroke-width="1.2" x1="72" x2="58" y1="44" y2="68"></line>
+                <line stroke-width="1.2" x1="72" x2="86" y1="44" y2="68"></line>
+                <circle cx="48" cy="34" fill="#8C302B" r="2.2"></circle>
+                <circle cx="96" cy="34" fill="#8C302B" r="2.2"></circle>
+                <circle cx="40" cy="52" fill="#8C302B" r="2.2"></circle>
+                <circle cx="104" cy="52" fill="#8C302B" r="2.2"></circle>
+                <circle cx="58" cy="68" fill="#8C302B" r="2.2"></circle>
+                <circle cx="86" cy="68" fill="#8C302B" r="2.2"></circle>
+              </svg>
+              <div class="flex justify-between text-[#9B958A]">
+                <span>PITCH: -14.2°</span>
+                <span>YAW: +03.1°</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- CHAPTER 02: LISTEN (Waveform & Acoustic Cadence) -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center reveal-on-scroll">
+        <div class="lg:col-span-7 relative overflow-hidden rounded-sm border border-[#2c2c2c] bg-black">
+          <div class="relative w-full h-[340px] sm:h-[420px] overflow-hidden">
+            <img alt="Acoustic Cadence Channel" class="w-full h-full object-cover object-center contrast-[1.03] brightness-90" src="assets/observation-03.jpg"/>
+            <div class="absolute inset-0 bg-gradient-to-t from-[#171717]/90 via-[#171717]/20 to-transparent"></div>
+            <!-- Audio Cadence Deck -->
+            <div class="absolute bottom-4 left-4 right-4 sm:right-auto bg-[#171717]/92 backdrop-blur-md border border-[#2c2c2c] p-4 rounded-sm max-w-[380px]">
+              <div class="flex items-center justify-between mb-2">
+                <span class="font-mono text-[10px] text-[#9B958A] uppercase tracking-wider">RMS Energy &amp; Harmonic Cadence</span>
+                <span class="font-mono text-[10px] text-[#8C302B] font-semibold">Librosa Signal</span>
+              </div>
+              <div class="h-10 flex items-end gap-1.5 py-1">
+                <div class="w-1.5 bg-[#8C302B] rounded-t eq-bar" style="animation-delay: 0.1s; height: 35%;"></div>
+                <div class="w-1.5 bg-[#8C302B] rounded-t eq-bar" style="animation-delay: 0.3s; height: 75%;"></div>
+                <div class="w-1.5 bg-[#C4B9A5] rounded-t eq-bar" style="animation-delay: 0.5s; height: 50%;"></div>
+                <div class="w-1.5 bg-[#8C302B] rounded-t eq-bar" style="animation-delay: 0.2s; height: 85%;"></div>
+                <div class="w-1.5 bg-[#9B958A] rounded-t eq-bar" style="animation-delay: 0.4s; height: 40%;"></div>
+                <div class="w-1.5 bg-[#8C302B] rounded-t eq-bar" style="animation-delay: 0.6s; height: 65%;"></div>
+                <div class="w-1.5 bg-[#C4B9A5] rounded-t eq-bar" style="animation-delay: 0.25s; height: 90%;"></div>
+                <div class="w-1.5 bg-[#8C302B] rounded-t eq-bar" style="animation-delay: 0.45s; height: 30%;"></div>
+                <div class="w-1.5 bg-[#9B958A] rounded-t eq-bar" style="animation-delay: 0.15s; height: 60%;"></div>
+                <div class="w-1.5 bg-[#C4B9A5] rounded-t eq-bar" style="animation-delay: 0.35s; height: 45%;"></div>
+                <div class="w-1.5 bg-[#8C302B] rounded-t eq-bar" style="animation-delay: 0.55s; height: 70%;"></div>
+                <div class="w-1.5 bg-[#C4B9A5] rounded-t eq-bar" style="animation-delay: 0.18s; height: 82%;"></div>
+              </div>
+              <div class="mt-2 flex items-center justify-between font-mono text-[10px] text-[#9B958A] border-t border-[#2c2c2c] pt-1.5">
+                <span>CADENCE: ACTIVITY BURST</span>
+                <span>NO LEXICAL TRANSCRIPTION</span>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="lg:col-span-5 flex flex-col gap-6">
+          <div class="flex items-center gap-3">
+            <span class="font-mono text-xs px-2.5 py-1 rounded-sm bg-[#1f1f1f] text-[#8C302B] border border-[#2c2c2c] tracking-widest uppercase font-semibold">Channel 02</span>
+            <span class="font-mono text-xs text-[#9B958A] tracking-wider uppercase">Acoustic Cadence</span>
+          </div>
+          <h3 class="text-3xl sm:text-4xl md:text-5xl font-serif text-[#E9E3D7] tracking-tight">
+            LISTEN
+          </h3>
+          <p class="text-base text-[#9B958A] leading-relaxed font-normal">
+            Continuous acoustic energy distribution and dialogue cadence via Librosa. Measures turn-taking frequency, collaborative room hum, and pauses with absolute omission of lexical transcription or speech recording.
+          </p>
+          <div class="border-t border-[#2c2c2c] pt-4 mt-2 flex flex-col gap-2 font-mono text-xs">
+            <span class="text-[#9B958A] uppercase tracking-wider">Observable Metrics</span>
+            <span class="text-[#E9E3D7] font-sans text-sm">Decibel floor variance, acoustic burst cadence, collective silence blocks</span>
+            <span class="text-[#C4B9A5] text-[11px] mt-1 flex items-center gap-1.5 font-mono">
+              <span class="material-symbols-outlined text-[14px] text-[#8C302B]">graphic_eq</span>
+              Acoustic features computed in RAM; audio flushed immediately
+            </span>
+          </div>
+        </div>
+      </div>
+
+      <!-- CHAPTER 03: INTERPRET (Deterministic Boolean Matrix) -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center reveal-on-scroll">
+        <div class="lg:col-span-5 flex flex-col gap-6">
+          <div class="flex items-center gap-3">
+            <span class="font-mono text-xs px-2.5 py-1 rounded-sm bg-[#1f1f1f] text-[#8C302B] border border-[#2c2c2c] tracking-widest uppercase font-semibold">Channel 03</span>
+            <span class="font-mono text-xs text-[#9B958A] tracking-wider uppercase">Transparent Heuristic Logic</span>
+          </div>
+          <h3 class="text-3xl sm:text-4xl md:text-5xl font-serif text-[#E9E3D7] tracking-tight">
+            INTERPRET
+          </h3>
+          <p class="text-base text-[#9B958A] leading-relaxed font-normal">
+            Transparent, deterministic interpretation of observable signals using documented rules. Rather than black-box probabilistic guessing, the engine maps observable posture and acoustic signals directly into verifiable pedagogical states through deterministic boolean matrices.
+          </p>
+          <div class="border-t border-[#2c2c2c] pt-4 mt-2 flex flex-col gap-2 font-mono text-xs">
+            <span class="text-[#9B958A] uppercase tracking-wider">State Taxonomy</span>
+            <span class="text-[#E9E3D7] font-sans text-sm">Individual Focus • Guided Discussion • Collective Active Work</span>
+            <span class="text-[#C4B9A5] text-[11px] mt-1 flex items-center gap-1.5 font-mono">
+              <span class="material-symbols-outlined text-[14px] text-[#8C302B]">tune</span>
+              Zero emotion detection or pseudo-scientific mind-reading
+            </span>
+          </div>
+        </div>
+        <div class="lg:col-span-7 p-6 sm:p-8 rounded-sm bg-[#1f1f1f] border border-[#2c2c2c] relative">
+          <div class="flex flex-col gap-6">
+            <div class="flex items-center justify-between border-b border-[#2c2c2c] pb-3">
+              <span class="font-mono text-xs text-[#E9E3D7] uppercase tracking-wider">Deterministic State Matrix Graph</span>
+              <span class="font-mono text-[11px] text-[#8C302B] font-semibold">0% PROBABILISTIC GUESSWORK</span>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4 items-center">
+              <!-- Inputs -->
+              <div class="flex flex-col gap-2.5">
+                <div class="p-3 bg-[#262626] border border-[#2c2c2c] rounded-sm font-mono text-xs">
+                  <span class="text-[#9B958A] block text-[10px] uppercase">Channel A (SEE)</span>
+                  <span class="text-[#E9E3D7] font-medium">Head Pitch &gt; 12° Down</span>
+                  <span class="text-[#9B958A] block text-[10px] mt-0.5">MediaPipe Vector</span>
+                </div>
+                <div class="p-3 bg-[#262626] border border-[#2c2c2c] rounded-sm font-mono text-xs">
+                  <span class="text-[#9B958A] block text-[10px] uppercase">Channel B (LISTEN)</span>
+                  <span class="text-[#E9E3D7] font-medium">RMS Energy &lt; 38 dB</span>
+                  <span class="text-[#9B958A] block text-[10px] mt-0.5">Librosa Cadence</span>
+                </div>
+              </div>
+              <!-- Rule Evaluator -->
+              <div class="p-4 bg-[#171717] border border-[#8C302B]/60 rounded-sm flex flex-col items-center text-center justify-center gap-2">
+                <span class="font-mono text-[10px] uppercase tracking-widest text-[#8C302B] font-semibold">Rule Evaluator</span>
+                <span class="material-symbols-outlined text-[#8C302B]">hub</span>
+                <span class="font-mono text-xs text-[#E9E3D7] font-medium">AND Condition</span>
+                <span class="font-mono text-[10px] text-[#9B958A]">Hold duration &gt; 45s</span>
+              </div>
+              <!-- Output State -->
+              <div class="flex flex-col gap-2.5">
+                <div class="p-3.5 bg-[#262626] border border-[#8C302B] rounded-sm font-mono text-xs">
+                  <span class="text-[#8C302B] block text-[10px] uppercase font-semibold">Derived Room State</span>
+                  <span class="text-[#E9E3D7] text-sm font-semibold">Individual Reflection</span>
+                  <span class="text-[#9B958A] block text-[10px] mt-1 font-sans">Confidence: Deterministic (1.0)</span>
+                </div>
+              </div>
+            </div>
+            <!-- Timeline Ledger demonstration -->
+            <div class="bg-[#171717] p-3 rounded-sm border border-[#2c2c2c] flex flex-col gap-2 mt-2">
+              <div class="flex items-center justify-between">
+                <span class="font-mono text-[10px] text-[#9B958A] uppercase tracking-wider">Chronological Session Ledger (80 Min Seminar Demonstration)</span>
+                <span class="font-mono text-[9px] text-[#8C302B] uppercase">Demonstration UI</span>
+              </div>
+              <div class="h-4 w-full rounded-sm flex overflow-hidden">
+                <div class="h-full bg-[#8C302B] w-[28%]" title="Guided Lecture"></div>
+                <div class="h-full bg-[#56524A] w-[32%]" title="Group Discourse"></div>
+                <div class="h-full bg-[#9B958A] w-[22%]" title="Individual Reflection"></div>
+                <div class="h-full bg-[#C4B9A5] w-[18%]" title="Interactive Q&amp;A"></div>
+              </div>
+              <div class="flex justify-between font-mono text-[10px] text-[#9B958A]">
+                <span>00:00</span>
+                <span>40:00</span>
+                <span>80:00</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 03 — OPERATING PROTOCOL (4-STAGE EDITORIAL FLOW) -->
+    <section class="w-full max-w-[1440px] mx-auto px-margin md:px-margin-tablet lg:px-margin-desktop py-24 border-t border-[#2c2c2c]" id="protocol">
+      <div class="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-16 reveal-on-scroll">
+        <div class="flex flex-col gap-2 max-w-[640px]">
+          <span class="font-mono text-xs text-[#8C302B] tracking-[0.22em] uppercase font-semibold">03 / Operating Protocol</span>
+          <h2 class="text-3xl sm:text-4xl md:text-5xl font-serif font-normal tracking-tight text-[#E9E3D7]">
+            Deterministic from sensor to summary.
+          </h2>
+        </div>
+        <p class="text-sm md:text-base text-[#9B958A] max-w-[420px] font-normal leading-relaxed">
+          Every observation stage is direct and auditable. Data never leaves volatile memory in raw media form.
+        </p>
+      </div>
+
+      <!-- 4 Connected Process Stages -->
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 reveal-on-scroll">
+        <div class="p-6 rounded-sm bg-[#1f1f1f] border-t-2 border-[#8C302B] border-x border-b border-[#2c2c2c] flex flex-col justify-between h-full min-h-[220px]">
+          <div class="flex flex-col gap-3">
+            <span class="font-mono text-xs text-[#8C302B] tracking-widest font-semibold">STAGE 01</span>
+            <h3 class="text-lg font-medium text-[#E9E3D7]">Ephemeral Ingestion</h3>
+            <p class="text-sm text-[#9B958A] leading-relaxed">
+              Standard ambient video and microphone streams enter volatile edge memory. Zero persistent disk write operations.
+            </p>
+          </div>
+          <span class="font-mono text-[11px] text-[#9B958A] mt-4">RAM Buffer Scope</span>
+        </div>
+
+        <div class="p-6 rounded-sm bg-[#1f1f1f] border-t-2 border-[#9B958A] border-x border-b border-[#2c2c2c] flex flex-col justify-between h-full min-h-[220px]">
+          <div class="flex flex-col gap-3">
+            <span class="font-mono text-xs text-[#9B958A] tracking-widest font-semibold">STAGE 02</span>
+            <h3 class="text-lg font-medium text-[#E9E3D7]">Headless Extraction</h3>
+            <p class="text-sm text-[#9B958A] leading-relaxed">
+              Immediate landmark calculation and spectral band separation. Raw frames are overwritten within 16 milliseconds.
+            </p>
+          </div>
+          <span class="font-mono text-[11px] text-[#9B958A] mt-4">Feature Tensors</span>
+        </div>
+
+        <div class="p-6 rounded-sm bg-[#1f1f1f] border-t-2 border-[#C4B9A5] border-x border-b border-[#2c2c2c] flex flex-col justify-between h-full min-h-[220px]">
+          <div class="flex flex-col gap-3">
+            <span class="font-mono text-xs text-[#C4B9A5] tracking-widest font-semibold">STAGE 03</span>
+            <h3 class="text-lg font-medium text-[#E9E3D7]">Rule Evaluation</h3>
+            <p class="text-sm text-[#9B958A] leading-relaxed">
+              Transparent boolean logic evaluates whether current activity matches seminar lecture, collaborative discourse, or pause.
+            </p>
+          </div>
+          <span class="font-mono text-[11px] text-[#9B958A] mt-4">Deterministic Heuristic</span>
+        </div>
+
+        <div class="p-6 rounded-sm bg-[#1f1f1f] border-t-2 border-[#8C302B] border-x border-b border-[#2c2c2c] flex flex-col justify-between h-full min-h-[220px]">
+          <div class="flex flex-col gap-3">
+            <span class="font-mono text-xs text-[#8C302B] tracking-widest font-semibold">STAGE 04</span>
+            <h3 class="text-lg font-medium text-[#E9E3D7]">Session Ledger</h3>
+            <p class="text-sm text-[#9B958A] leading-relaxed">
+              Delivers transparent timeline distribution charts, talk-ratios, and dynamic engagement graphs directly to instructors.
+            </p>
+          </div>
+          <span class="font-mono text-[11px] text-[#9B958A] mt-4">Instructor Feedback</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 04 — TECHNOLOGY ARCHIVE -->
+    <section class="w-full max-w-[1440px] mx-auto px-margin md:px-margin-tablet lg:px-margin-desktop py-24 border-t border-[#2c2c2c]" id="technology">
+      <div class="flex flex-col gap-2 max-w-[700px] mb-16 reveal-on-scroll">
+        <span class="font-mono text-xs text-[#8C302B] tracking-[0.22em] uppercase font-semibold">04 / Engine Stack</span>
+        <h2 class="text-3xl sm:text-4xl md:text-5xl font-serif font-normal tracking-tight text-[#E9E3D7]">
+          Engineered on transparent foundations.
+        </h2>
+        <p class="text-base text-[#9B958A] mt-1 font-normal">
+          ZERO SYNTAX utilizes verifiable, production-hardened computer vision and audio libraries with zero black-box dependencies.
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-x-12 gap-y-12 border-t border-b border-[#2c2c2c] py-12 reveal-on-scroll">
+        <div class="flex flex-col gap-3">
+          <div class="font-mono text-[11px] text-[#8C302B] tracking-widest uppercase font-semibold">Vision Engine</div>
+          <h3 class="text-2xl font-serif text-[#E9E3D7]">OpenCV</h3>
+          <p class="text-sm text-[#9B958A] leading-relaxed">
+            Spatial frame preprocessing, illumination balancing, and localized optical flow density calculation on bare metal.
+          </p>
+        </div>
+
+        <div class="flex flex-col gap-3">
+          <div class="font-mono text-[11px] text-[#8C302B] tracking-widest uppercase font-semibold">Kinematics</div>
+          <h3 class="text-2xl font-serif text-[#E9E3D7]">MediaPipe</h3>
+          <p class="text-sm text-[#9B958A] leading-relaxed">
+            Real-time skeletal landmark vectors and head pose geometry running entirely within on-premise hardware constraints.
+          </p>
+        </div>
+
+        <div class="flex flex-col gap-3">
+          <div class="font-mono text-[11px] text-[#8C302B] tracking-widest uppercase font-semibold">Acoustic Signal</div>
+          <h3 class="text-2xl font-serif text-[#E9E3D7]">Librosa</h3>
+          <p class="text-sm text-[#9B958A] leading-relaxed">
+            Spectral flux, RMS energy tracking, and harmonic rhythm analysis without capturing or transcribing spoken vocabulary.
+          </p>
+        </div>
+
+        <div class="flex flex-col gap-3">
+          <div class="font-mono text-[11px] text-[#8C302B] tracking-widest uppercase font-semibold">Inference Paradigm</div>
+          <h3 class="text-2xl font-serif text-[#E9E3D7]">Rule-Based State Machine</h3>
+          <p class="text-sm text-[#9B958A] leading-relaxed">
+            Explicit declarative boolean logic mapping physical activity proxies to pedagogic states with zero hallucinations.
+          </p>
+        </div>
+
+        <div class="flex flex-col gap-3">
+          <div class="font-mono text-[11px] text-[#8C302B] tracking-widest uppercase font-semibold">Core Runtime</div>
+          <h3 class="text-2xl font-serif text-[#E9E3D7]">Python 3.11</h3>
+          <p class="text-sm text-[#9B958A] leading-relaxed">
+            High-efficiency vectorized array transformations, synchronous thread locks, and strict ephemeral memory deallocation routines.
+          </p>
+        </div>
+
+        <div class="flex flex-col gap-3">
+          <div class="font-mono text-[11px] text-[#8C302B] tracking-widest uppercase font-semibold">Presentation Interface</div>
+          <h3 class="text-2xl font-serif text-[#E9E3D7]">Streamlit Native / Web</h3>
+          <p class="text-sm text-[#9B958A] leading-relaxed">
+            Zero-overhead telemetry interface displaying timeline distribution, pause densities, and session summaries.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 05 — ETHICAL PRINCIPLES (HIGH-CONTRAST AGED PAPER SURFACE PANEL) -->
+    <section class="w-full max-w-[1440px] mx-auto px-margin md:px-margin-tablet lg:px-margin-desktop py-24 border-t border-[#2c2c2c]" id="principles">
+      <div class="rounded-sm bg-[#C4B9A5] text-[#171717] p-8 md:p-14 lg:p-16 shadow-2xl reveal-on-scroll">
+        <div class="flex flex-col md:flex-row md:items-end justify-between gap-6 pb-10 border-b border-[#171717]/15">
+          <div class="flex flex-col gap-2 max-w-[680px]">
+            <span class="font-mono text-xs text-[#8C302B] tracking-[0.24em] uppercase font-bold">
+              05 / Ethical Discipline &amp; Observational Boundaries
+            </span>
+            <h2 class="text-3xl sm:text-4xl md:text-5xl font-serif font-medium tracking-tight text-[#171717] leading-[1.12]">
+              Built on strict observational boundaries.
+            </h2>
+          </div>
+          <span class="font-mono text-xs text-[#56524A] uppercase tracking-widest">
+            DRISHTI PROTOCOL : VERIFIABLE
+          </span>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-10 pt-10">
+          <div class="flex flex-col gap-4">
+            <div class="w-10 h-10 rounded-sm bg-[#171717] flex items-center justify-center text-[#C4B9A5]">
+              <span class="material-symbols-outlined text-[20px] text-[#E9E3D7]">lock</span>
+            </div>
+            <h3 class="text-xl font-serif font-semibold text-[#171717]">Ephemeral Edge Processing</h3>
+            <p class="text-sm text-[#56524A] leading-relaxed font-sans">
+              Zero raw video or audio files are ever written to disk or transmitted across network borders. All signal conversion occurs inside ephemeral volatile RAM and is immediately flushed.
+            </p>
+          </div>
+          <div class="flex flex-col gap-4">
+            <div class="w-10 h-10 rounded-sm bg-[#171717] flex items-center justify-center text-[#C4B9A5]">
+              <span class="material-symbols-outlined text-[20px] text-[#E9E3D7]">psychology_alt</span>
+            </div>
+            <h3 class="text-xl font-serif font-semibold text-[#171717]">Avoidance of Affective Claims</h3>
+            <p class="text-sm text-[#56524A] leading-relaxed font-sans">
+              We strictly reject pseudo-scientific claims of detecting student emotions, cognitive absorption, attention scores, or mental comprehension. The platform strictly records observable physical postures and sound metrics.
+            </p>
+          </div>
+          <div class="flex flex-col gap-4">
+            <div class="w-10 h-10 rounded-sm bg-[#171717] flex items-center justify-center text-[#C4B9A5]">
+              <span class="material-symbols-outlined text-[20px] text-[#E9E3D7]">balance</span>
+            </div>
+            <h3 class="text-xl font-serif font-semibold text-[#171717]">Open Rule Interpretation</h3>
+            <p class="text-sm text-[#56524A] leading-relaxed font-sans">
+              Every session output is traceable to an explicit, human-readable boolean threshold rule. Instructors can inspect, modify, or recalibrate the deterministic logic to match their classroom structure.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 06 — CLOSING CALL TO ACTION -->
+    <section class="w-full max-w-[1440px] mx-auto px-margin md:px-margin-tablet lg:px-margin-desktop py-32 flex flex-col items-center justify-center text-center gap-8 border-t border-[#2c2c2c]">
+      <div class="flex flex-col items-center gap-4 max-w-[800px] reveal-on-scroll">
+        <span class="font-mono text-xs text-[#9B958A] tracking-[0.25em] uppercase">The ZERO SYNTAX Standard</span>
+        <h2 class="text-4xl sm:text-5xl md:text-6xl font-serif font-normal tracking-tight text-[#E9E3D7] leading-[1.08]">
+          Look beyond mere presence.
+        </h2>
+        <p class="text-base sm:text-lg text-[#9B958A] max-w-[560px] leading-relaxed font-normal">
+          Deploy genuine multimodal observability into your teaching environment with full privacy guarantees.
+        </p>
+      </div>
+      <div class="flex flex-col sm:flex-row items-center gap-4 mt-2 reveal-on-scroll">
+        <a class="inline-flex items-center justify-center bg-[#8C302B] text-[#E9E3D7] px-8 py-3 rounded-sm font-mono text-xs tracking-wider uppercase transition-colors hover:bg-[#a03732] active:scale-[0.98]" href="#channels">
+          Examine the Platform
+        </a>
+        <a class="font-mono text-xs tracking-wider uppercase text-[#9B958A] hover:text-[#E9E3D7] transition-colors px-4 py-2" href="#problem">
+          View Observation Protocol &rarr;
+        </a>
+      </div>
+    </section>
+  </main>
+
+  <!-- COLOPHON / FOOTER -->
+  <footer class="w-full bg-[#171717] border-t border-[#2c2c2c] py-12">
+    <div class="max-w-[1440px] mx-auto px-margin md:px-margin-tablet lg:px-margin-desktop flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
+      <div class="flex flex-col gap-1">
+        <div class="flex items-center gap-2">
+          <span class="font-mono text-xs tracking-[0.22em] text-[#E9E3D7] uppercase font-semibold">ZERO SYNTAX</span>
+          <span class="text-[#9B958A]">&bull;</span>
+          <span class="font-serif text-sm text-[#E9E3D7]">DRISHTI <span class="font-normal text-xs text-[#9B958A]">(दृष्टि)</span></span>
+        </div>
+        <span class="font-mono text-[11px] text-[#9B958A]">
+          &copy; 2026 ZERO SYNTAX. Understanding classroom activity beyond attendance.
+        </span>
+      </div>
+      <nav class="flex flex-wrap items-center gap-6 font-mono text-xs text-[#9B958A]">
+        <a class="hover:text-[#E9E3D7] transition-colors" href="#problem">Observation Gap</a>
+        <a class="hover:text-[#E9E3D7] transition-colors" href="#channels">Channels</a>
+        <a class="hover:text-[#E9E3D7] transition-colors" href="#protocol">Operating Protocol</a>
+        <a class="hover:text-[#E9E3D7] transition-colors" href="#technology">Stack</a>
+        <a class="hover:text-[#E9E3D7] transition-colors" href="#principles">Ethical Principles</a>
+      </nav>
+    </div>
+  </footer>
+
+  <!-- CAROUSEL SCRIPT & SCROLL REVEAL LOGIC -->
+  <script>
+    (function() {
+      const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+      // 1. Scroll reveal trigger
+      const revealElements = document.querySelectorAll('.reveal-on-scroll');
+      if ('IntersectionObserver' in window && !prefersReducedMotion) {
+        const observer = new IntersectionObserver((entries) => {
+          entries.forEach(entry => {
+            if (entry.isIntersecting) {
+              entry.target.classList.add('revealed');
+              observer.unobserve(entry.target);
+            }
+          });
+        }, {
+          threshold: 0.12,
+          rootMargin: '0px 0px -40px 0px'
+        });
+        revealElements.forEach(el => observer.observe(el));
+      } else {
+        revealElements.forEach(el => el.classList.add('revealed'));
+      }
+
+      // 2. Section 01: Horizontal-only 3D Curved Horizon Carousel
+      const section01 = document.getElementById('problem');
+      const container = document.getElementById('carousel-container');
+      const cards = Array.from(document.querySelectorAll('.carousel-card-item'));
+      const dots = Array.from(document.querySelectorAll('.carousel-dot'));
+      const indexDisplay = document.getElementById('carousel-current-index');
+      const prevBtn = document.getElementById('carousel-prev-btn');
+      const nextBtn = document.getElementById('carousel-next-btn');
+
+      let currentIndex = 0;
+      const totalCards = cards.length;
+      let isAnimatingEntrance = false;
+      let entranceAnimFrame = null;
+      let entranceStartTime = null;
+      let hasCompletedEntrance = false;
+
+      // Card geometry mapping: rotation strictly around vertical Y axis forming shallow concave arc
+      function getCardTransform(delta) {
+        const width = window.innerWidth;
+        const isMobile = width < 640;
+        const isTablet = width >= 640 && width < 1024;
+
+        const xBase = isMobile ? 210 : (isTablet ? 310 : 400);
+        const zBase = isMobile ? -65 : -85;
+        const angle = isMobile ? 15 : 18;
+
+        if (delta === 0) {
+          return {
+            transform: 'translateX(0px) translateZ(0px) rotateY(0deg) scale(1)',
+            opacity: 1,
+            zIndex: 30,
+            cursor: 'default',
+            borderColor: 'rgba(140, 48, 43, 0.75)',
+            boxShadow: '0 25px 50px -12px rgba(0, 0, 0, 0.85), 0 0 25px rgba(140, 48, 43, 0.15)'
+          };
+        } else if (delta === -1) {
+          return {
+            transform: `translateX(-${xBase}px) translateZ(${zBase}px) rotateY(${angle}deg) scale(0.86)`,
+            opacity: 0.65,
+            zIndex: 20,
+            cursor: 'pointer',
+            borderColor: '#2c2c2c',
+            boxShadow: '0 20px 35px -10px rgba(0, 0, 0, 0.9)'
+          };
+        } else if (delta === 1) {
+          return {
+            transform: `translateX(${xBase}px) translateZ(${zBase}px) rotateY(-${angle}deg) scale(0.86)`,
+            opacity: 0.65,
+            zIndex: 20,
+            cursor: 'pointer',
+            borderColor: '#2c2c2c',
+            boxShadow: '0 20px 35px -10px rgba(0, 0, 0, 0.9)'
+          };
+        } else if (delta === -2) {
+          return {
+            transform: `translateX(-${Math.round(xBase * 1.72)}px) translateZ(${Math.round(zBase * 1.85)}px) rotateY(${Math.round(angle * 1.35)}deg) scale(0.74)`,
+            opacity: 0.38,
+            zIndex: 10,
+            cursor: 'pointer',
+            borderColor: '#2c2c2c',
+            boxShadow: '0 10px 20px -5px rgba(0, 0, 0, 0.8)'
+          };
+        } else if (delta === 2) {
+          return {
+            transform: `translateX(${Math.round(xBase * 1.72)}px) translateZ(${Math.round(zBase * 1.85)}px) rotateY(-${Math.round(angle * 1.35)}deg) scale(0.74)`,
+            opacity: 0.38,
+            zIndex: 10,
+            cursor: 'pointer',
+            borderColor: '#2c2c2c',
+            boxShadow: '0 10px 20px -5px rgba(0, 0, 0, 0.8)'
+          };
+        } else {
+          return {
+            transform: 'translateX(0px) translateZ(-350px) scale(0.5)',
+            opacity: 0,
+            zIndex: 0,
+            cursor: 'default',
+            borderColor: 'transparent',
+            boxShadow: 'none'
+          };
+        }
+      }
+
+      function updateCardsDisplay() {
+        cards.forEach((card, idx) => {
+          let delta = idx - currentIndex;
+          if (delta > totalCards / 2) delta -= totalCards;
+          if (delta < -totalCards / 2) delta += totalCards;
+
+          const st = getCardTransform(delta);
+          card.style.transform = st.transform;
+          card.style.opacity = st.opacity;
+          card.style.zIndex = st.zIndex;
+          card.style.cursor = st.cursor;
+          card.style.borderColor = st.borderColor;
+          card.style.boxShadow = st.boxShadow;
+          card.style.pointerEvents = 'auto';
+
+          if (delta === 0) {
+            card.setAttribute('aria-current', 'true');
+            card.removeAttribute('title');
+          } else {
+            card.removeAttribute('aria-current');
+            card.setAttribute('title', `Click to focus Observation 0${idx + 1}`);
+          }
+        });
+
+        if (indexDisplay) {
+          indexDisplay.textContent = String(currentIndex + 1).padStart(2, '0');
+        }
+
+        dots.forEach((dot, idx) => {
+          if (idx === currentIndex) {
+            dot.className = 'carousel-dot h-1.5 rounded-full transition-all duration-300 bg-[#8C302B] w-8';
+          } else {
+            dot.className = 'carousel-dot h-1.5 rounded-full transition-all duration-300 bg-[#9B958A]/30 hover:bg-[#9B958A]/60 w-2.5';
+          }
+        });
+      }
+
+      function stopEntranceAnimation() {
+        if (isAnimatingEntrance) {
+          isAnimatingEntrance = false;
+          if (entranceAnimFrame) cancelAnimationFrame(entranceAnimFrame);
+          hasCompletedEntrance = true;
+          cards.forEach(c => {
+            c.style.transition = 'transform 0.65s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.65s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.65s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.4s ease';
+          });
+        }
+      }
+
+      function goToSlide(targetIdx) {
+        stopEntranceAnimation();
+        currentIndex = (targetIdx + totalCards) % totalCards;
+        updateCardsDisplay();
+      }
+
+      // Smooth horizontal-only entrance rotating cards horizontally around vertical axis
+      function playEntranceAnimation() {
+        if (prefersReducedMotion || hasCompletedEntrance) {
+          updateCardsDisplay();
+          return;
+        }
+
+        isAnimatingEntrance = true;
+        entranceStartTime = performance.now();
+        const duration = 2100;
+        const startVirtual = -2.4;
+        const targetVirtual = 0;
+
+        cards.forEach(c => {
+          c.style.transition = 'none';
+        });
+
+        function cubicEaseOut(t) {
+          return 1 - Math.pow(1 - t, 3.5);
+        }
+
+        function frame(now) {
+          if (!isAnimatingEntrance) return;
+          const elapsed = now - entranceStartTime;
+          const progress = Math.min(1, elapsed / duration);
+          const ease = cubicEaseOut(progress);
+          const currentVirtual = startVirtual + (targetVirtual - startVirtual) * ease;
+
+          const width = window.innerWidth;
+          const isMobile = width < 640;
+          const isTablet = width >= 640 && width < 1024;
+          const xBase = isMobile ? 210 : (isTablet ? 310 : 400);
+          const zBase = isMobile ? -65 : -85;
+          const angle = isMobile ? 15 : 18;
+
+          cards.forEach((card, idx) => {
+            let delta = idx - currentVirtual;
+            while (delta > totalCards / 2) delta -= totalCards;
+            while (delta < -totalCards / 2) delta += totalCards;
+
+            const absDelta = Math.abs(delta);
+            const sign = Math.sign(delta);
+
+            const x = sign * Math.min(absDelta, 2) * (absDelta > 1 ? xBase * 1.72 : xBase);
+            const z = Math.min(absDelta, 2) * (absDelta > 1 ? zBase * 1.85 : zBase);
+            const rotY = -sign * Math.min(absDelta, 2) * (absDelta > 1 ? angle * 1.35 : angle);
+            const scale = Math.max(0.74, 1 - absDelta * 0.13);
+            const opacity = Math.max(0, 1 - absDelta * 0.35);
+
+            card.style.transform = `translateX(${x}px) translateZ(${z}px) rotateY(${rotY}deg) scale(${scale})`;
+            card.style.opacity = opacity;
+            card.style.zIndex = Math.round(30 - absDelta * 10);
+            card.style.borderColor = absDelta < 0.3 ? 'rgba(140, 48, 43, 0.75)' : '#2c2c2c';
+          });
+
+          if (progress < 1) {
+            entranceAnimFrame = requestAnimationFrame(frame);
+          } else {
+            stopEntranceAnimation();
+            currentIndex = 0;
+            updateCardsDisplay();
+          }
+        }
+
+        entranceAnimFrame = requestAnimationFrame(frame);
+      }
+
+      // Gesture tracking with strict click vs drag separation
+      let isMouseDown = false;
+      let mouseStartX = 0;
+      let mouseStartY = 0;
+      let hasDragged = false;
+      const DRAG_THRESHOLD = 8; // px threshold to distinguish click from drag
+
+      container.addEventListener('mousedown', (e) => {
+        if (e.button !== 0) return; // Primary button only
+        isMouseDown = true;
+        hasDragged = false;
+        mouseStartX = e.clientX;
+        mouseStartY = e.clientY;
+      });
+
+      window.addEventListener('mousemove', (e) => {
+        if (!isMouseDown) return;
+        const dx = e.clientX - mouseStartX;
+        const dy = e.clientY - mouseStartY;
+        if (Math.hypot(dx, dy) > DRAG_THRESHOLD) {
+          hasDragged = true;
+        }
+      });
+
+      window.addEventListener('mouseup', (e) => {
+        if (!isMouseDown) return;
+        isMouseDown = false;
+        const diffX = e.clientX - mouseStartX;
+
+        if (hasDragged && Math.abs(diffX) > 40) {
+          if (diffX < -40) goToSlide(currentIndex + 1);
+          else if (diffX > 40) goToSlide(currentIndex - 1);
+        }
+
+        // Suppress any accidental click navigation immediately following drag
+        setTimeout(() => {
+          hasDragged = false;
+        }, 120);
+      });
+
+      // Card click-to-focus with event delegation and drag protection
+      const track = document.getElementById('carousel-track');
+      function handleCardClick(targetCard) {
+        if (hasDragged) return;
+        const targetIdx = parseInt(targetCard.getAttribute('data-index'), 10);
+        if (!isNaN(targetIdx) && targetIdx !== currentIndex) {
+          goToSlide(targetIdx);
+        }
+      }
+
+      cards.forEach((card) => {
+        card.addEventListener('click', (e) => {
+          if (hasDragged) {
+            e.preventDefault();
+            e.stopPropagation();
+            return;
+          }
+          handleCardClick(card);
+        });
+      });
+
+      if (track) {
+        track.addEventListener('click', (e) => {
+          if (hasDragged) {
+            e.preventDefault();
+            e.stopPropagation();
+            return;
+          }
+          const cardEl = e.target.closest('.carousel-card-item');
+          if (cardEl) {
+            handleCardClick(cardEl);
+          }
+        });
+      }
+
+      // Controls
+      if (prevBtn) prevBtn.addEventListener('click', () => goToSlide(currentIndex - 1));
+      if (nextBtn) nextBtn.addEventListener('click', () => goToSlide(currentIndex + 1));
+
+      dots.forEach((dot, idx) => {
+        dot.addEventListener('click', () => goToSlide(idx));
+      });
+
+      // Keyboard arrow keys navigation
+      window.addEventListener('keydown', (e) => {
+        if (e.key === 'ArrowLeft') {
+          goToSlide(currentIndex - 1);
+        } else if (e.key === 'ArrowRight') {
+          goToSlide(currentIndex + 1);
+        }
+      });
+
+      // Touch swipe gestures with tap-through support
+      let touchStartX = 0;
+      let touchStartY = 0;
+      let touchMoved = false;
+
+      container.addEventListener('touchstart', (e) => {
+        if (e.touches.length !== 1) return;
+        touchStartX = e.touches[0].clientX;
+        touchStartY = e.touches[0].clientY;
+        touchMoved = false;
+      }, { passive: true });
+
+      container.addEventListener('touchmove', (e) => {
+        if (e.touches.length !== 1) return;
+        const dx = e.touches[0].clientX - touchStartX;
+        const dy = e.touches[0].clientY - touchStartY;
+        if (Math.hypot(dx, dy) > 10) {
+          touchMoved = true;
+        }
+      }, { passive: true });
+
+      container.addEventListener('touchend', (e) => {
+        if (!touchMoved) return;
+        const touchEndX = e.changedTouches[0].clientX;
+        const diffX = touchEndX - touchStartX;
+        if (Math.abs(diffX) > 40) {
+          if (diffX < -40) goToSlide(currentIndex + 1);
+          else if (diffX > 40) goToSlide(currentIndex - 1);
+        }
+      }, { passive: true });
+
+      window.addEventListener('resize', () => {
+        if (!isAnimatingEntrance) updateCardsDisplay();
+      });
+
+      // Viewport trigger
+      if ('IntersectionObserver' in window && !prefersReducedMotion) {
+        const carouselObserver = new IntersectionObserver((entries) => {
+          entries.forEach(entry => {
+            if (entry.isIntersecting && !hasCompletedEntrance) {
+              playEntranceAnimation();
+              carouselObserver.unobserve(entry.target);
+            }
+          });
+        }, { threshold: 0.15 });
+
+        if (section01) carouselObserver.observe(section01);
+      } else {
+        updateCardsDisplay();
+      }
+
+      updateCardsDisplay();
+    })();
+  </script>
+</body>
+</html>
