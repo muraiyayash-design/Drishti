@@ -339,47 +339,50 @@ else:
             live_frame_view = col_feed.empty()
             live_ledger_view = col_ledger.empty()
 
-            reader = VideoStreamReader(video_to_process)
-            results_buffer = []
+            try:
+                reader = VideoStreamReader(video_to_process)
+                results_buffer = []
 
-            with ObservationPipeline(session_name, ledger=DB_PATH) as pipeline:
-                total_target = int(min(reader.duration_seconds, max_seconds) * stride_fps)
+                with ObservationPipeline(session_name, ledger=DB_PATH) as pipeline:
+                    total_target = int(min(reader.duration_seconds, max_seconds) * stride_fps)
 
-                for frame, audio_chunk, ts, idx in reader.iterate_frames(
-                    analysis_fps=stride_fps,
-                    max_duration=float(max_seconds),
-                ):
-                    res = pipeline.process_frame(frame, audio_chunk, timestamp_seconds=ts, frame_index=idx)
+                    for frame, audio_chunk, ts, idx in reader.iterate_frames(
+                        analysis_fps=stride_fps,
+                        max_duration=float(max_seconds),
+                    ):
+                        res = pipeline.process_frame(frame, audio_chunk, timestamp_seconds=ts, frame_index=idx)
 
-                    results_buffer.append({
-                        "Time (s)": round(ts, 2),
-                        "Index": idx,
-                        "Pedagogical State": res.activity_category.value,
-                        "Motion Density": round(res.pose_frame.collective_motion_density, 3),
-                        "Sound Floor (dB)": round(res.acoustic_frame.rms_energy_db, 1),
-                        "Occupants": res.pose_frame.active_occupant_count,
-                        "Turn-Taking": "Active" if res.acoustic_frame.turn_taking_active else "Quiet",
-                    })
+                        results_buffer.append({
+                            "Time (s)": round(ts, 2),
+                            "Index": idx,
+                            "Pedagogical State": res.activity_category.value,
+                            "Motion Density": round(res.pose_frame.collective_motion_density, 3),
+                            "Sound Floor (dB)": round(res.acoustic_frame.rms_energy_db, 1),
+                            "Occupants": res.pose_frame.active_occupant_count,
+                            "Turn-Taking": "Active" if res.acoustic_frame.turn_taking_active else "Quiet",
+                        })
 
-                    frac = min(len(results_buffer) / max(total_target, 1), 1.0)
-                    progress_bar.progress(frac, text=f"Analyzing frame @ {ts:.1f}s &bull; Classified: {res.activity_category.value}")
+                        frac = min(len(results_buffer) / max(total_target, 1), 1.0)
+                        progress_bar.progress(frac, text=f"Analyzing frame @ {ts:.1f}s &bull; Classified: {res.activity_category.value}")
 
-                    badge = f"<span class='state-pill pill-{res.activity_category.value}'>{res.activity_category.value}</span>"
-                    k1.markdown(f"<div class='telemetry-card'><div class='telemetry-label'>Pedagogical State</div><div class='telemetry-value'>{badge}</div></div>", unsafe_allow_html=True)
-                    k2.markdown(f"<div class='telemetry-card'><div class='telemetry-label'>Motion Density</div><div class='telemetry-value'>{res.pose_frame.collective_motion_density:.2f}</div></div>", unsafe_allow_html=True)
-                    k3.markdown(f"<div class='telemetry-card'><div class='telemetry-label'>Sound Floor</div><div class='telemetry-value'>{res.acoustic_frame.rms_energy_db:.1f} dB</div></div>", unsafe_allow_html=True)
-                    k4.markdown(f"<div class='telemetry-card'><div class='telemetry-label'>Occupants Detected</div><div class='telemetry-value'>{res.pose_frame.active_occupant_count}</div></div>", unsafe_allow_html=True)
-                    turn_txt = "Active" if res.acoustic_frame.turn_taking_active else "Quiet"
-                    k5.markdown(f"<div class='telemetry-card'><div class='telemetry-label'>Turn-Taking Rhythm</div><div class='telemetry-value'>{turn_txt}</div></div>", unsafe_allow_html=True)
+                        badge = f"<span class='state-pill pill-{res.activity_category.value}'>{res.activity_category.value}</span>"
+                        k1.markdown(f"<div class='telemetry-card'><div class='telemetry-label'>Pedagogical State</div><div class='telemetry-value'>{badge}</div></div>", unsafe_allow_html=True)
+                        k2.markdown(f"<div class='telemetry-card'><div class='telemetry-label'>Motion Density</div><div class='telemetry-value'>{res.pose_frame.collective_motion_density:.2f}</div></div>", unsafe_allow_html=True)
+                        k3.markdown(f"<div class='telemetry-card'><div class='telemetry-label'>Sound Floor</div><div class='telemetry-value'>{res.acoustic_frame.rms_energy_db:.1f} dB</div></div>", unsafe_allow_html=True)
+                        k4.markdown(f"<div class='telemetry-card'><div class='telemetry-label'>Occupants Detected</div><div class='telemetry-value'>{res.pose_frame.active_occupant_count}</div></div>", unsafe_allow_html=True)
+                        turn_txt = "Active" if res.acoustic_frame.turn_taking_active else "Quiet"
+                        k5.markdown(f"<div class='telemetry-card'><div class='telemetry-label'>Turn-Taking Rhythm</div><div class='telemetry-value'>{turn_txt}</div></div>", unsafe_allow_html=True)
 
-                    preview = cv2.resize(frame, (640, 360))
-                    preview_rgb = cv2.cvtColor(preview, cv2.COLOR_BGR2RGB)
-                    live_frame_view.image(preview_rgb, caption=f"Vantage Capture (t = {ts:.1f}s)", use_container_width=True)
+                        preview = cv2.resize(frame, (640, 360))
+                        preview_rgb = cv2.cvtColor(preview, cv2.COLOR_BGR2RGB)
+                        live_frame_view.image(preview_rgb, caption=f"Vantage Capture (t = {ts:.1f}s)", use_container_width=True)
 
-                    df_temp = pd.DataFrame(results_buffer)
-                    live_ledger_view.dataframe(df_temp.tail(8), use_container_width=True)
+                        df_temp = pd.DataFrame(results_buffer)
+                        live_ledger_view.dataframe(df_temp.tail(8), use_container_width=True)
 
-            progress_bar.progress(1.0, text=f"Observation Complete: {len(results_buffer)} temporal classifications committed to SQLite ledger.")
+                progress_bar.progress(1.0, text=f"Observation Complete: {len(results_buffer)} temporal classifications committed to SQLite ledger.")
+            except Exception as e:
+                st.error(f"Pipeline execution error: {e}")
 
             if results_buffer:
                 st.markdown("---")

@@ -54,14 +54,19 @@ class VisualFeatureExtractor:
     def _init_landmarker(self) -> None:
         """Initializes the MediaPipe PoseLandmarker if the model asset is present."""
         if self.model_path and self.model_path.is_file():
-            options = vision.PoseLandmarkerOptions(
-                base_options=base_options.BaseOptions(model_asset_path=str(self.model_path)),
-                running_mode=vision.RunningMode.IMAGE,
-                num_poses=self.max_occupants,
-                min_pose_detection_confidence=0.5,
-                min_pose_presence_confidence=0.5,
-            )
-            self._landmarker = vision.PoseLandmarker.create_from_options(options)
+            try:
+                options = vision.PoseLandmarkerOptions(
+                    base_options=base_options.BaseOptions(model_asset_path=str(self.model_path)),
+                    running_mode=vision.RunningMode.IMAGE,
+                    num_poses=self.max_occupants,
+                    min_pose_detection_confidence=0.5,
+                    min_pose_presence_confidence=0.5,
+                )
+                self._landmarker = vision.PoseLandmarker.create_from_options(options)
+            except (Exception, OSError):
+                # Graceful fallback: If native graphics libraries (e.g. libEGL) are missing in headless containers,
+                # continue with optical flow motion density without crashing the observation pipeline.
+                self._landmarker = None
 
     def close(self) -> None:
         """Releases underlying MediaPipe detector resources."""
