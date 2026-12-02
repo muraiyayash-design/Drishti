@@ -330,7 +330,7 @@ else:
         with v_col1:
             source_choice = st.radio(
                 "Source Footage:",
-                ["Benchmark Video (Intel IoT DevKit)", "Upload Custom Footage", "Demo Video Link (URL)"],
+                ["Benchmark Video (Intel IoT DevKit)", "Upload from Phone / Device", "Demo Video Link (URL)"],
                 horizontal=True,
             )
 
@@ -341,10 +341,14 @@ else:
                     st.info(f"Loaded: `{SAMPLE_VIDEO_PATH.name}` (1080p, 30 FPS, 32.8s)")
                 else:
                     st.warning("Benchmark sample video not found in `sample_data/`.")
-            elif source_choice == "Upload Custom Footage":
-                up_file = st.file_uploader("Upload Classroom Video", type=["mp4", "mov", "avi"])
+            elif source_choice == "Upload from Phone / Device":
+                up_file = st.file_uploader(
+                    "Upload Classroom Video from Phone or Computer",
+                    type=["mp4", "mov", "avi", "m4v", "webm", "3gp", "mkv"],
+                )
                 if up_file:
-                    temp_v = tempfile.NamedTemporaryFile(delete=False, suffix=".mp4")
+                    ext = Path(up_file.name).suffix or ".mp4"
+                    temp_v = tempfile.NamedTemporaryFile(delete=False, suffix=ext)
                     temp_v.write(up_file.read())
                     temp_v.close()
                     video_to_process = Path(temp_v.name)
