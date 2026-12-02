@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import tempfile
 import time
+import urllib.request
 from pathlib import Path
 import cv2
 import numpy as np
@@ -19,6 +20,12 @@ import pandas as pd
 import streamlit as st
 import streamlit.components.v1 as components
 
+from drishti.analytics import (
+    SustainedAttendanceTracker,
+    analyze_session_dynamics,
+    compute_engagement_index,
+    generate_teaching_suggestions,
+)
 from drishti.core.synthetic import ClassroomSimulationConfig, SyntheticClassroomGenerator
 from drishti.engine.rules import ActivityCategory, evaluate_classroom_activity
 from drishti.pipeline.pipeline import ObservationPipeline
@@ -228,6 +235,31 @@ SAMPLE_VIDEO_PATH = Path("sample_data/classroom_multimodal.mp4")
 INLINE_HTML_PATH = Path("index_inline.html")
 STANDARD_HTML_PATH = Path("index.html")
 
+
+@st.cache_data(show_spinner=False, max_entries=3)
+def _fetch_video_from_url(url: str) -> Path:
+    """Downloads a direct video URL (.mp4, .mov, .avi, .webm) to a temporary file."""
+    req = urllib.request.Request(url, headers={"User-Agent": "DRISHTI/2.5"})
+    max_bytes = 100 * 1024 * 1024  # 100 MB cap
+    with urllib.request.urlopen(req, timeout=15) as resp:
+        suffix = Path(url.split("?")[0]).suffix or ".mp4"
+        if suffix.lower() not in {".mp4", ".mov", ".avi", ".webm"}:
+            suffix = ".mp4"
+        tmp = tempfile.NamedTemporaryFile(delete=False, suffix=suffix)
+        downloaded = 0
+        while True:
+            chunk = resp.read(65536)
+            if not chunk:
+                break
+            downloaded += len(chunk)
+            if downloaded > max_bytes:
+                tmp.close()
+                Path(tmp.name).unlink(missing_ok=True)
+                raise ValueError("Remote video exceeds 100 MB size limit.")
+            tmp.write(chunk)
+        tmp.close()
+        return Path(tmp.name)
+
 # Minimalist Top Navigation Header (Single Line, Editorial Precision)
 header_col1, header_col2 = st.columns([2, 1])
 
@@ -298,7 +330,7 @@ else:
         with v_col1:
             source_choice = st.radio(
                 "Source Footage:",
-                ["Benchmark Video (Intel IoT DevKit)", "Upload Custom Footage"],
+                ["Benchmark Video (Intel IoT DevKit)", "Upload Custom Footage", "Demo Video Link (URL)"],
                 horizontal=True,
             )
 
@@ -309,13 +341,29 @@ else:
                     st.info(f"Loaded: `{SAMPLE_VIDEO_PATH.name}` (1080p, 30 FPS, 32.8s)")
                 else:
                     st.warning("Benchmark sample video not found in `sample_data/`.")
-            else:
+            elif source_choice == "Upload Custom Footage":
                 up_file = st.file_uploader("Upload Classroom Video", type=["mp4", "mov", "avi"])
                 if up_file:
                     temp_v = tempfile.NamedTemporaryFile(delete=False, suffix=".mp4")
                     temp_v.write(up_file.read())
+                    temp_v.close()
                     video_to_process = Path(temp_v.name)
                     st.success(f"Loaded: {up_file.name}")
+            else:
+                video_url = st.text_input(
+                    "Direct Video URL (.mp4, .mov, .avi, .webm):",
+                    placeholder="https://example.com/classroom_demo.mp4",
+                ).strip()
+                if video_url:
+                    if not video_url.startswith(("http://", "https://")):
+                        st.error("URL must start with http:// or https://")
+                    else:
+                        try:
+                            with st.spinner("Fetching remote video stream..."):
+                                video_to_process = _fetch_video_from_url(video_url)
+                            st.success("Remote demo video loaded and ready for analysis.")
+                        except Exception as exc:
+                            st.error(f"Could not fetch video URL: {exc}")
 
         with v_col2:
             stride_fps = st.slider("Analysis Sampling Cadence (FPS)", min_value=1.0, max_value=5.0, value=2.0, step=1.0)
@@ -342,6 +390,7 @@ else:
             try:
                 reader = VideoStreamReader(video_to_process)
                 results_buffer = []
+                step_results_raw = []
 
                 with ObservationPipeline(session_name, ledger=DB_PATH) as pipeline:
                     total_target = int(min(reader.duration_seconds, max_seconds) * stride_fps)
@@ -351,45 +400,61 @@ else:
                         max_duration=float(max_seconds),
                     ):
                         res = pipeline.process_frame(frame, audio_chunk, timestamp_seconds=ts, frame_index=idx)
+                        step_results_raw.append(res)
+                        eng_idx = compute_engagement_index(res.pose_frame, res.acoustic_frame)
 
                         results_buffer.append({
                             "Time (s)": round(ts, 2),
                             "Index": idx,
                             "Pedagogical State": res.activity_category.value,
+                            "Engagement Index": eng_idx,
                             "Motion Density": round(res.pose_frame.collective_motion_density, 3),
                             "Sound Floor (dB)": round(res.acoustic_frame.rms_energy_db, 1),
                             "Occupants": res.pose_frame.active_occupant_count,
                             "Turn-Taking": "Active" if res.acoustic_frame.turn_taking_active else "Quiet",
                         })
 
-                        frac = min(len(results_buffer) / max(total_target, 1), 1.0)
-                        progress_bar.progress(frac, text=f"Analyzing frame @ {ts:.1f}s &bull; Classified: {res.activity_category.value}")
+                        step_n = len(results_buffer)
+                        frac = min(step_n / max(total_target, 1), 1.0)
+                        progress_bar.progress(frac, text=f"Analyzing frame @ {ts:.1f}s &bull; Classified: {res.activity_category.value} &bull; Engagement: {eng_idx}/100")
 
-                        badge = f"<span class='state-pill pill-{res.activity_category.value}'>{res.activity_category.value}</span>"
-                        k1.markdown(f"<div class='telemetry-card'><div class='telemetry-label'>Pedagogical State</div><div class='telemetry-value'>{badge}</div></div>", unsafe_allow_html=True)
-                        k2.markdown(f"<div class='telemetry-card'><div class='telemetry-label'>Motion Density</div><div class='telemetry-value'>{res.pose_frame.collective_motion_density:.2f}</div></div>", unsafe_allow_html=True)
-                        k3.markdown(f"<div class='telemetry-card'><div class='telemetry-label'>Sound Floor</div><div class='telemetry-value'>{res.acoustic_frame.rms_energy_db:.1f} dB</div></div>", unsafe_allow_html=True)
-                        k4.markdown(f"<div class='telemetry-card'><div class='telemetry-label'>Occupants Detected</div><div class='telemetry-value'>{res.pose_frame.active_occupant_count}</div></div>", unsafe_allow_html=True)
-                        turn_txt = "Active" if res.acoustic_frame.turn_taking_active else "Quiet"
-                        k5.markdown(f"<div class='telemetry-card'><div class='telemetry-label'>Turn-Taking Rhythm</div><div class='telemetry-value'>{turn_txt}</div></div>", unsafe_allow_html=True)
+                        # Update KPIs and preview on first, last, and every 2nd frame to minimize UI overhead
+                        if step_n == 1 or step_n % 2 == 0 or frac >= 0.99:
+                            badge = f"<span class='state-pill pill-{res.activity_category.value}'>{res.activity_category.value}</span>"
+                            k1.markdown(f"<div class='telemetry-card'><div class='telemetry-label'>Pedagogical State</div><div class='telemetry-value'>{badge}</div></div>", unsafe_allow_html=True)
+                            k2.markdown(f"<div class='telemetry-card'><div class='telemetry-label'>Engagement Index</div><div class='telemetry-value'>{eng_idx:.0f}/100</div></div>", unsafe_allow_html=True)
+                            k3.markdown(f"<div class='telemetry-card'><div class='telemetry-label'>Sound Floor</div><div class='telemetry-value'>{res.acoustic_frame.rms_energy_db:.1f} dB</div></div>", unsafe_allow_html=True)
+                            k4.markdown(f"<div class='telemetry-card'><div class='telemetry-label'>Occupants Detected</div><div class='telemetry-value'>{res.pose_frame.active_occupant_count}</div></div>", unsafe_allow_html=True)
+                            turn_txt = "Active" if res.acoustic_frame.turn_taking_active else "Quiet"
+                            k5.markdown(f"<div class='telemetry-card'><div class='telemetry-label'>Turn-Taking Rhythm</div><div class='telemetry-value'>{turn_txt}</div></div>", unsafe_allow_html=True)
 
-                        preview = cv2.resize(frame, (640, 360))
-                        preview_rgb = cv2.cvtColor(preview, cv2.COLOR_BGR2RGB)
-                        live_frame_view.image(preview_rgb, caption=f"Vantage Capture (t = {ts:.1f}s)", use_container_width=True)
+                            preview = cv2.resize(frame, (640, 360))
+                            preview_rgb = cv2.cvtColor(preview, cv2.COLOR_BGR2RGB)
+                            live_frame_view.image(preview_rgb, caption=f"Vantage Capture (t = {ts:.1f}s)", use_container_width=True)
 
-                        df_temp = pd.DataFrame(results_buffer)
-                        live_ledger_view.dataframe(df_temp.tail(8), use_container_width=True)
+                            df_temp = pd.DataFrame(results_buffer)
+                            live_ledger_view.dataframe(df_temp.tail(8), use_container_width=True)
 
                 progress_bar.progress(1.0, text=f"Observation Complete: {len(results_buffer)} temporal classifications committed to SQLite ledger.")
             except Exception as e:
                 st.error(f"Pipeline execution error: {e}")
 
             if results_buffer:
+                attendance_summary = SustainedAttendanceTracker().evaluate(step_results_raw)
+                dynamics_summary = analyze_session_dynamics(step_results_raw)
+                suggestions = generate_teaching_suggestions(dynamics_summary, attendance_summary)
+
                 st.markdown("---")
-                st.markdown("#### Session Telemetry Breakdown")
-                df_final = pd.DataFrame(results_buffer)
+                st.markdown("#### Automated Attendance & Session Dynamics")
+
+                att_c1, att_c2, att_c3, att_c4 = st.columns(4)
+                att_c1.metric("Confirmed Present (Sustained)", attendance_summary.confirmed_present_count)
+                att_c2.metric("Peak Occupants Detected", attendance_summary.peak_occupant_count)
+                att_c3.metric("Mean Engagement Index", f"{dynamics_summary.mean_engagement_index}/100")
+                att_c4.metric("Inactivity Ratio", f"{round(dynamics_summary.inactivity_ratio * 100, 1)}%")
 
                 c1, c2 = st.columns(2)
+                df_final = pd.DataFrame(results_buffer)
                 with c1:
                     st.markdown("**Pedagogical Configuration Distribution**")
                     counts = df_final["Pedagogical State"].value_counts().reset_index()
@@ -397,8 +462,27 @@ else:
                     st.bar_chart(counts.set_index("State"))
 
                 with c2:
-                    st.markdown("**Kinetic & Acoustic Progression**")
-                    st.line_chart(df_final.set_index("Time (s)")[["Motion Density", "Sound Floor (dB)"]])
+                    st.markdown("**Engagement & Kinetic Progression**")
+                    st.line_chart(df_final.set_index("Time (s)")[["Engagement Index"]])
+
+                st.markdown("#### AI-Driven Teaching Suggestions (Offline Decision Support)")
+                for item in suggestions:
+                    st.info(f"**[{item.priority}] {item.category}** — {item.observation} **Suggestion:** {item.suggestion}")
+
+                if attendance_summary.records:
+                    with st.expander("Timestamped Sustained Attendance Log"):
+                        df_att = pd.DataFrame([
+                            {
+                                "Anonymous Slot": r.slot_id,
+                                "First Seen (s)": r.first_seen_sec,
+                                "Last Seen (s)": r.last_seen_sec,
+                                "Frames": r.frames_detected,
+                                "Presence Ratio": r.presence_ratio,
+                                "Status": r.status,
+                            }
+                            for r in attendance_summary.records
+                        ])
+                        st.dataframe(df_att, use_container_width=True)
 
                 csv_bytes = df_final.to_csv(index=False).encode('utf-8')
                 st.download_button(
