@@ -5,6 +5,14 @@
 
 ---
 
+## Live Demo & Presentation Videos
+
+- **Live Web App (Streamlit Cloud):** [https://drishti-classroom.streamlit.app/](https://drishti-classroom.streamlit.app/)
+- **Formal Presentation (AI Narrator Voice):** [Watch on Google Drive (`AI edited voice.mp4`)](https://drive.google.com/file/d/11lj0Cw81kLO0gypzWHrMAnwT3K10Cyqj/view?usp=sharing)
+- **Formal Presentation (Cleaned Real Voice):** [Watch on Google Drive (`real voice.mp4`)](https://drive.google.com/file/d/1DPeQkh5_8FabTQ1gK_FquNKOVh7_1nsn/view?usp=sharing)
+
+---
+
 ## About DRISHTI
 
 **DRISHTI** (Devanagari: **दृष्टि**, meaning *vision* or *insight*) is an AI-powered multimodal classroom observation and intelligence platform. 
